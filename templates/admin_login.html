@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CivicPulse AI | Admin Login</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#101c32,#183c55);font-family:Arial,sans-serif;padding:20px}
+.login{background:white;padding:40px;width:100%;max-width:420px;border-radius:18px;box-shadow:0 20px 60px #0004;text-align:center}
+.logo{font-size:27px;font-weight:bold;color:#101c32}
+.logo span{color:#20ae96}
+.icon{font-size:48px;margin:20px 0}
+h1{font-size:25px;color:#101c32}
+p{color:#718096;line-height:1.5}
+input{width:100%;padding:15px;border:1px solid #dce5ed;border-radius:9px;margin:15px 0;font-size:15px}
+button{width:100%;padding:15px;background:#35c6ad;color:#103a39;border:0;border-radius:9px;font-weight:bold;font-size:15px;cursor:pointer}
+.error{color:#d64c4c;background:#fff0f0;padding:10px;border-radius:7px}
+a{display:block;margin-top:22px;color:#718096;text-decoration:none;font-size:13px}
+</style>
+</head>
+<body>
+<div class="login">
+    <div class="logo">⚡ CivicPulse <span>AI</span></div>
+    <div class="icon">🔐</div>
+    <h1>Admin Authentication</h1>
+    <p>Authorized administrators only. Enter your password to continue.</p>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+        <input type="password" name="password" placeholder="Enter admin password" required autofocus>
+        <button type="submit">Secure Admin Login →</button>
+    </form>
+
+    <a href="/">← Back to Homepage</a>
+</div>
+</body>
+</html>

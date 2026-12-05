@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CivicPulse AI | Smart City Platform</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fa;color:#14243b}
+header{background:#101c32;padding:20px 7%}
+.logo{color:white;font-size:25px;font-weight:800}
+.logo span{color:#35c6ad}
+.hero{text-align:center;padding:75px 20px;background:linear-gradient(135deg,#101c32,#183c55);color:white}
+.hero h1{font-size:clamp(32px,5vw,48px);margin:10px}
+.hero h1 span{color:#35c6ad}
+.hero p{color:#d0dce8;line-height:1.7;max-width:700px;margin:15px auto}
+.roles{max-width:1100px;margin:40px auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.role-card{background:white;padding:35px 25px;border-radius:18px;text-align:center;box-shadow:0 8px 30px #14243b12;border:1px solid #e6edf3}
+.role-icon{font-size:45px;margin-bottom:15px}
+.role-card h2{font-size:23px;margin:10px 0}
+.role-card p{color:#718096;line-height:1.7;min-height:65px}
+.role-card a{display:inline-block;padding:14px 22px;border-radius:9px;text-decoration:none;font-weight:bold;margin-top:15px}
+.report-btn{background:#35c6ad;color:#103a39}
+.citizen-btn{background:#e8f5f3;color:#176b60}
+.admin-btn{background:#14243b;color:white}
+footer{background:#101c32;color:#b9c8d7;text-align:center;padding:23px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">⚡ CivicPulse <span>AI</span></div>
+</header>
+
+<section class="hero">
+<h1>Building Smarter Cities with <span>AI</span></h1>
+<p>
+Report civic problems, upload photographs, track complaint progress,
+and help municipal authorities resolve public issues using AI.
+</p>
+</section>
+
+<section class="roles">
+
+<div class="role-card">
+<div class="role-icon">📸</div>
+<h2>Report a Problem</h2>
+<p>Upload a photograph, enter your details and report potholes,
+garbage, waterlogging and other civic issues.</p>
+<a class="report-btn" href="{{ url_for('report_page') }}">
+Report a Problem →
+</a>
+</div>
+
+<div class="role-card">
+<div class="role-icon">👥</div>
+<h2>Citizen Portal</h2>
+<p>View community complaints, check issue priorities
+and track the status of reported problems.</p>
+<a class="citizen-btn" href="{{ url_for('citizen_dashboard') }}">
+Open Citizen Dashboard →
+</a>
+</div>
+
+<div class="role-card">
+<div class="role-icon">🛡️</div>
+<h2>Admin Portal</h2>
+<p>Secure administrator access to manage complaints,
+update statuses and review civic issue analytics.</p>
+<a class="admin-btn" href="{{ url_for('admin_login') }}">
+Secure Admin Login →
+</a>
+</div>
+
+</section>
+
+<footer>
+CivicPulse AI · Smart Civic Issue Management System
+</footer>
+
+</body>
+</html>
+
+
+
+

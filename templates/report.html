@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report a Problem | CivicPulse AI</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    background:#f1f5f9;
+    font-family:Arial,sans-serif;
+    color:#14243b;
+}
+
+header{
+    background:#101c32;
+    padding:20px 7%;
+    color:white;
+    font-size:24px;
+    font-weight:bold;
+}
+
+header span{color:#35c6ad}
+
+.container{
+    max-width:760px;
+    margin:35px auto;
+    padding:0 18px;
+}
+
+.card{
+    background:white;
+    padding:30px;
+    border-radius:18px;
+    box-shadow:0 8px 30px #14243b12;
+}
+
+h1{margin-top:0}
+
+.subtitle{
+    color:#718096;
+    line-height:1.6;
+}
+
+.back{
+    display:inline-block;
+    margin-bottom:20px;
+    color:#167c70;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+label{
+    display:block;
+    font-weight:bold;
+    margin:19px 0 8px;
+}
+
+input,select,textarea{
+    width:100%;
+    padding:13px;
+    border:1px solid #d8e1e9;
+    border-radius:9px;
+    font-size:15px;
+}
+
+textarea{
+    min-height:110px;
+    resize:vertical;
+}
+
+input[type=range]{padding:0}
+
+.note{
+    font-size:13px;
+    color:#718096;
+}
+
+button{
+    width:100%;
+    margin-top:25px;
+    padding:15px;
+    background:#20b99e;
+    color:#083d38;
+    border:0;
+    border-radius:9px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{background:#17a58d}
+
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+#preview{
+    display:none;
+    width:100%;
+    max-height:300px;
+    object-fit:contain;
+    margin-top:15px;
+    border-radius:12px;
+    background:#f1f5f9;
+}
+
+#aiResult{
+    display:none;
+    margin-top:18px;
+    padding:18px;
+    border-radius:12px;
+    background:#eaf8f5;
+    border:1px solid #bce9df;
+}
+
+#aiResult.error{
+    background:#fff5ed;
+    border-color:#f5d4b8;
+}
+
+#aiStatus{
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.ai-detail{
+    margin-top:7px;
+    color:#315b57;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+
+.flash{
+    background:#fff5ed;
+    border:1px solid #f5d4b8;
+    padding:12px;
+    border-radius:9px;
+    margin-bottom:15px;
+    color:#914b22;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>⚡ CivicPulse <span>AI</span></header>
+
+<div class="container">
+
+<a class="back" href="{{ url_for('home') }}">← Back to Home</a>
+
+<div class="card">
+
+<h1>Report a Civic Problem</h1>
+
+<p class="subtitle">
+Upload a photograph and let CivicPulse AI analyze the issue.
+Complete the remaining details to submit your complaint.
+</p>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+    {% for message in messages %}
+    <div class="flash">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+{% endwith %}
+
+<form action="{{ url_for('report') }}"
+      method="POST"
+      enctype="multipart/form-data"
+      id="reportForm">
+
+<label>Your Name</label>
+<input
+    type="text"
+    name="citizen_name"
+    placeholder="Enter your full name"
+    required
+>
+
+<label>Problem Category</label>
+
+<select name="category" id="category">
+    <option value="">Let AI identify it or select manually</option>
+    <option value="Pothole">Pothole</option>
+    <option value="Road Damage">Road Damage</option>
+    <option value="Garbage">Garbage</option>
+    <option value="Waterlogging">Waterlogging</option>
+    <option value="Open Manhole">Open Manhole</option>
+    <option value="Streetlight">Streetlight</option>
+    <option value="Other">Other Civic Issue</option>
+</select>
+
+<p class="note">
+AI currently specializes in road damage detection.
+For other issues, select the category manually.
+</p>
+
+<label>Problem Location</label>
+<input
+    type="text"
+    name="location"
+    placeholder="Street, area or landmark"
+    required
+>
+
+<label>Describe the Problem</label>
+<textarea
+    name="description"
+    placeholder="Explain the problem and its impact..."
+    required
+></textarea>
+
+<label>Upload Problem Photograph</label>
+
+<input
+    type="file"
+    name="image"
+    id="imageInput"
+    accept="image/png,image/jpeg,image/webp"
+    required
+>
+
+<p class="note">
+Accepted formats: JPG, JPEG, PNG and WEBP. Maximum 8 MB.
+</p>
+
+<img id="preview" alt="Selected complaint photograph">
+
+<div id="aiResult">
+    <div id="aiStatus">AI Analysis</div>
+    <div id="aiDetails"></div>
+</div>
+
+<label>
+Severity: <span id="severityValue">50</span>/100
+</label>
+
+<input
+    type="range"
+    name="severity"
+    min="1"
+    max="100"
+    value="50"
+    oninput="document.getElementById('severityValue').textContent=this.value"
+>
+
+<label>
+Obstruction Level: <span id="obstructionValue">50</span>/100
+</label>
+
+<input
+    type="range"
+    name="obstruction"
+    min="1"
+    max="100"
+    value="50"
+    oninput="document.getElementById('obstructionValue').textContent=this.value"
+>
+
+<button type="submit" id="submitButton">
+Submit Civic Complaint →
+</button>
+
+</form>
+</div>
+</div>
+
+<script>
+
+const imageInput = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+const aiResult = document.getElementById("aiResult");
+const aiStatus = document.getElementById("aiStatus");
+const aiDetails = document.getElementById("aiDetails");
+const categorySelect = document.getElementById("category");
+
+let analysisRequest = 0;
+let analysisFinished = true;
+
+imageInput.addEventListener("change", async function() {
+
+    const file = this.files[0];
+
+    const currentRequest = ++analysisRequest;
+
+    aiResult.style.display = "none";
+    aiResult.classList.remove("error");
+    preview.style.display = "none";
+    analysisFinished = true;
+
+    if (!file) return;
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        showError("Please upload a JPG, JPEG, PNG or WEBP image.");
+        imageInput.value = "";
+        return;
+    }
+
+    if (file.size > 8 * 1024 * 1024) {
+        showError("Image exceeds the 8 MB upload limit.");
+        imageInput.value = "";
+        return;
+    }
+
+    const previewURL = URL.createObjectURL(file);
+    preview.src = previewURL;
+    preview.style.display = "block";
+
+    aiResult.style.display = "block";
+    aiStatus.textContent = "⏳ CivicPulse AI is analyzing your image...";
+    aiDetails.textContent = "Please wait while the AI model processes your photograph.";
+
+    analysisFinished = false;
+
+    const formData = new FormData();
+    formData.append("image", file);
+
+    try {
+
+        const response = await fetch("/analyze-image", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (currentRequest !== analysisRequest) return;
+
+        if (!response.ok || result.error) {
+            showError(result.error || "AI analysis could not be completed.");
+            return;
+        }
+
+        aiResult.classList.remove("error");
+
+        const predictedCategory = result.category || "Unable to identify";
+        const confidence = Number(result.confidence || 0);
+
+        aiStatus.textContent = "✅ AI Analysis Completed";
+
+        let details = "";
+
+        details += "<div class='ai-detail'><strong>Predicted category:</strong> "
+            + escapeHTML(predictedCategory) + "</div>";
+
+        details += "<div class='ai-detail'><strong>Confidence:</strong> "
+            + escapeHTML(String(confidence)) + "%</div>";
+
+        if (Array.isArray(result.detections) && result.detections.length) {
+
+            details += "<div class='ai-detail'><strong>AI detections:</strong></div>";
+
+            result.detections.forEach(function(detection) {
+                let description;
+
+                if (typeof detection === "string") {
+                    description = detection;
+                } else {
+                    description = JSON.stringify(detection);
+                }
+
+                details += "<div class='ai-detail'>• "
+                    + escapeHTML(description) + "</div>";
+            });
+
+        } else {
+            details += "<div class='ai-detail'>No individual detections were returned by the model.</div>";
+        }
+
+        details += "<div class='ai-detail'>"
+            + escapeHTML(result.message || "")
+            + "</div>";
+
+        aiDetails.innerHTML = details;
+
+        if (
+            ["Pothole", "Road Damage"].includes(predictedCategory)
+            && confidence >= 25
+        ) {
+            categorySelect.value = predictedCategory;
+            aiDetails.innerHTML +=
+                "<div class='ai-detail'><strong>Category automatically selected. You can change it manually.</strong></div>";
+        }
+
+        analysisFinished = true;
+
+    } catch (error) {
+
+        if (currentRequest !== analysisRequest) return;
+
+        showError("Could not connect to the AI server. Please check that Flask is running.");
+
+    } finally {
+        if (currentRequest === analysisRequest) {
+            analysisFinished = true;
+        }
+    }
+
+});
+
+
+function showError(message) {
+
+    aiResult.style.display = "block";
+    aiResult.classList.add("error");
+    aiStatus.textContent = "⚠️ AI Analysis Notice";
+    aiDetails.textContent = message;
+
+}
+
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+    });
+
+}
+
+
+document.getElementById("reportForm").addEventListener("submit", function(event) {
+
+    if (!analysisFinished) {
+        event.preventDefault();
+        alert("Please wait for AI image analysis to finish.");
+    }
+
+});
+
+</script>
+
+</body>
+</html>
+

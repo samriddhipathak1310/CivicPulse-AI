@@ -1,0 +1,475 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CivicPulse AI | Citizen Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f6fa;
+    color: #172b46;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #101c32;
+    color: white;
+    padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #35c6ad;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 35px 6%;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #78899c;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.btn {
+    display: inline-block;
+    background: #35c6ad;
+    color: #103a39;
+    padding: 13px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+.flash-message {
+    background: #e8f8f3;
+    color: #16856f;
+    border-radius: 9px;
+    padding: 14px;
+    margin-bottom: 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e8eef4;
+    border-radius: 13px;
+    padding: 22px;
+}
+
+.card small {
+    color: #78899c;
+}
+
+.number {
+    font-size: 30px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.section-title {
+    margin: 30px 0 18px;
+    font-size: 23px;
+}
+
+.complaint-card {
+    background: white;
+    border: 1px solid #e8eef4;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 17px;
+    box-shadow: 0 5px 18px #14243b08;
+}
+
+.complaint-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.complaint-id {
+    color: #159b85;
+    font-weight: bold;
+    font-size: 17px;
+}
+
+.status {
+    padding: 9px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fff3d8;
+    color: #a66c0b;
+}
+
+.in-progress {
+    background: #e5f1ff;
+    color: #2476c7;
+}
+
+.resolved {
+    background: #e2f8ec;
+    color: #16834c;
+}
+
+.complaint-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 15px 0;
+}
+
+.detail {
+    background: #f7f9fc;
+    border-radius: 9px;
+    padding: 13px;
+}
+
+.detail small {
+    display: block;
+    color: #78899c;
+    margin-bottom: 7px;
+}
+
+.detail strong {
+    color: #172b46;
+    font-size: 14px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 9px;
+    background: #e9eef3;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 14px 0 8px;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 20px;
+}
+
+.progress-pending {
+    width: 25%;
+    background: #e6ad3b;
+}
+
+.progress-working {
+    width: 65%;
+    background: #4898db;
+}
+
+.progress-resolved {
+    width: 100%;
+    background: #35c6ad;
+}
+
+.status-explanation {
+    color: #78899c;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.priority {
+    font-weight: bold;
+}
+
+.high {
+    color: #d64c4c;
+}
+
+.medium {
+    color: #c18b29;
+}
+
+.low {
+    color: #21936c;
+}
+
+.empty {
+    background: white;
+    padding: 35px;
+    border-radius: 13px;
+    text-align: center;
+    color: #78899c;
+}
+
+.refresh-note {
+    color: #8997a7;
+    font-size: 12px;
+    margin: 15px 0;
+}
+
+footer {
+    text-align: center;
+    color: #8997a7;
+    padding: 25px;
+}
+
+@media(max-width: 650px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .complaint-details {
+        grid-template-columns: 1fr;
+    }
+
+    main {
+        padding: 25px 4%;
+    }
+
+    header {
+        padding: 20px 4%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">⚡ CivicPulse <span>AI</span></div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/#report">Report Issue</a>
+        <a href="/citizen-dashboard">My Dashboard</a>
+    </nav>
+</header>
+
+<main>
+
+    <h1>Citizen Dashboard</h1>
+
+    <p class="subtitle">
+        Welcome to your CivicPulse citizen portal.
+        Track reported civic issues and monitor their resolution progress.
+    </p>
+
+    <a class="btn" href="/#report">
+        ＋ Report a New Issue
+    </a>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash-message">
+                ✓ {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="stats">
+
+        <div class="card">
+            <small>Total Citizen Reports</small>
+            <div class="number">{{ stats.total }}</div>
+        </div>
+
+        <div class="card">
+            <small>Total Civic Issues</small>
+            <div class="number">{{ stats.issues }}</div>
+        </div>
+
+        <div class="card">
+            <small>Resolved Issues</small>
+            <div class="number">{{ stats.resolved }}</div>
+        </div>
+
+    </section>
+
+    <h2 class="section-title">My Complaint Status Tracker</h2>
+
+    <p class="refresh-note">
+        Status is updated by the municipal administrator.
+        Refresh this page to see the latest status.
+    </p>
+
+    {% for r in reports %}
+
+        <article class="complaint-card">
+
+            <div class="complaint-top">
+
+                <div>
+                    <div class="complaint-id">
+                        Complaint CP{{ r.id }}
+                    </div>
+
+                    <small style="color:#8997a7">
+                        Submitted: {{ r.created_at }}
+                    </small>
+                </div>
+
+                {% if r.status == "Pending" %}
+
+                    <span class="status pending">
+                        🟡 Pending
+                    </span>
+
+                {% elif r.status == "In Progress" %}
+
+                    <span class="status in-progress">
+                        🔵 In Progress
+                    </span>
+
+                {% elif r.status == "Resolved" %}
+
+                    <span class="status resolved">
+                        🟢 Resolved
+                    </span>
+
+                {% else %}
+
+                    <span class="status pending">
+                        {{ r.status }}
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="complaint-details">
+
+                <div class="detail">
+                    <small>Issue Category</small>
+                    <strong>{{ r.category }}</strong>
+                </div>
+
+                <div class="detail">
+                    <small>Reported Location</small>
+                    <strong>{{ r.location }}</strong>
+                </div>
+
+                <div class="detail">
+                    <small>Community Reports</small>
+                    <strong>{{ r.reports_count }}</strong>
+                </div>
+
+                <div class="detail">
+                    <small>Impact Score</small>
+                    <strong>{{ r.impact }}/100</strong>
+                </div>
+
+                <div class="detail">
+                    <small>Priority</small>
+                    <strong class="priority {{ r.priority|lower }}">
+                        {{ r.priority }}
+                    </strong>
+                </div>
+
+                <div class="detail">
+                    <small>Complaint ID</small>
+                    <strong>CP{{ r.id }}</strong>
+                </div>
+
+            </div>
+
+            <strong>Resolution Progress</strong>
+
+            <div class="progress-track">
+
+                {% if r.status == "Pending" %}
+
+                    <div class="progress-fill progress-pending"></div>
+
+                {% elif r.status == "In Progress" %}
+
+                    <div class="progress-fill progress-working"></div>
+
+                {% elif r.status == "Resolved" %}
+
+                    <div class="progress-fill progress-resolved"></div>
+
+                {% endif %}
+
+            </div>
+
+            {% if r.status == "Pending" %}
+
+                <p class="status-explanation">
+                    Your complaint has been received and is waiting
+                    for action from the concerned municipal department.
+                </p>
+
+            {% elif r.status == "In Progress" %}
+
+                <p class="status-explanation">
+                    Good news! The concerned department is currently
+                    working on resolving your reported issue.
+                </p>
+
+            {% elif r.status == "Resolved" %}
+
+                <p class="status-explanation">
+                    Your reported issue has been marked as resolved
+                    by the administrator.
+                </p>
+
+            {% endif %}
+
+        </article>
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No complaints yet!</h3>
+            <p>Submit your first civic issue to start tracking its progress.</p>
+            <a class="btn" href="/#report">Report an Issue</a>
+        </div>
+
+    {% endfor %}
+
+</main>
+
+<footer>
+    CivicPulse AI · Citizen Complaint Tracking Portal
+</footer>
+
+</body>
+</html>
+
