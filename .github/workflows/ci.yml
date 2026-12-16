@@ -1,0 +1,26 @@
+name: CI
+on:
+  push: {branches: [main]}
+  pull_request: {branches: [main]}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -r requirements-mlops.txt
+      - name: Lint
+        run: ruff check mlops tests
+      - name: Unit + API tests
+        run: pytest -q
+      - name: Training smoke test (MLflow run + registry)
+        run: python -m mlops.train --quick
+      - name: Quality gate - model must beat chance
+        run: python -c "import json,sys; m=json.load(open('models/risk_model_meta.json'))['metrics']; sys.exit(0 if m['roc_auc']>0.65 else 1)"
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t civicpulse-risk-api .
